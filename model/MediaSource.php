@@ -162,7 +162,8 @@ class MediaSource extends Configurable implements
         int $offset,
         int $limit,
         string $sortBy,
-        string $sortDir
+        string $sortDir,
+        bool $includeTotal = true
     ): array {
         $class = $this->getClass($scopeClassUri);
         $filter = $mimeFilters === []
@@ -189,7 +190,9 @@ class MediaSource extends Configurable implements
 
         return [
             'rows' => $rows,
-            'total' => (int)$class->countInstances($filter, ['recursive' => true]),
+            'total' => $includeTotal
+                ? (int)$class->countInstances($filter, ['recursive' => true])
+                : 0,
         ];
     }
 

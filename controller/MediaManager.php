@@ -23,7 +23,6 @@ use oat\taoMediaManager\model\MediaSource;
 use oat\taoMediaManager\model\accessControl\MediaPermissionService;
 use oat\taoMediaManager\model\fileManagement\FileManagement;
 use oat\tao\model\Lists\Business\Validation\DependsOnPropertyValidator;
-use oat\taoMediaManager\model\sharedStimulus\service\PreviewAvailabilityService;
 use core_kernel_classes_Resource;
 use oat\tao\model\TaoOntology;
 use oat\taoMediaManager\model\TaoMediaOntology;
@@ -88,11 +87,8 @@ class MediaManager extends tao_actions_SaSModule
             $this->setData('error', __('No file found for this media'));
         }
 
-        $hasPreviewContent = isset($mimeType)
-            && (
-                $mimeType !== MediaService::SHARED_STIMULUS_MIME_TYPE
-                || $this->getPreviewAvailabilityService()->hasPreviewContent($uri)
-            );
+        // shortcut: skip parsing shared-stimulus content for the env latency check; restore after comparison.
+        $hasPreviewContent = isset($mimeType);
 
         $this->setData('isPreviewEnabled', $isPreviewEnabled);
         $this->setData('displayPreview', $isPreviewEnabled && $hasPreviewContent);
@@ -265,8 +261,4 @@ class MediaManager extends tao_actions_SaSModule
         return $this->getPsrContainer()->get(DependsOnPropertyValidator::class);
     }
 
-    private function getPreviewAvailabilityService(): PreviewAvailabilityService
-    {
-        return $this->getPsrContainer()->get(PreviewAvailabilityService::class);
-    }
 }

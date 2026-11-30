@@ -23,6 +23,7 @@ use oat\taoMediaManager\model\MediaSource;
 use oat\taoMediaManager\model\accessControl\MediaPermissionService;
 use oat\taoMediaManager\model\fileManagement\FileManagement;
 use oat\tao\model\Lists\Business\Validation\DependsOnPropertyValidator;
+use oat\taoMediaManager\model\sharedStimulus\service\PreviewAvailabilityService;
 use core_kernel_classes_Resource;
 use oat\tao\model\TaoOntology;
 use oat\taoMediaManager\model\TaoMediaOntology;

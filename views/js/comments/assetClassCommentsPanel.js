@@ -79,6 +79,18 @@ define([
                 return null;
             }
 
+            if ($mainContainer.data('comments-enabled') === 0 || $mainContainer.data('comments-enabled') === false) {
+                if (commentsPanel && typeof commentsPanel.destroy === 'function') {
+                    commentsPanel.destroy();
+                }
+                commentsPanel = null;
+                commentsStore = null;
+                commentsHostEl = null;
+                $contentContainer.find(`#${PANEL_ID}`).remove();
+                $contentContainer.removeClass('asset-comments-layout');
+                return null;
+            }
+
             let $panel = $contentContainer.find('#' + PANEL_ID);
             if (!$panel.length) {
                 $panel = $(createPanelMarkup());

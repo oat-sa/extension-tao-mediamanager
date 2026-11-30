@@ -87,8 +87,11 @@ class MediaManager extends tao_actions_SaSModule
             $this->setData('error', __('No file found for this media'));
         }
 
-        // shortcut: skip parsing shared-stimulus content for the env latency check; restore after comparison.
-        $hasPreviewContent = isset($mimeType);
+        $hasPreviewContent = isset($mimeType)
+            && (
+                $mimeType !== MediaService::SHARED_STIMULUS_MIME_TYPE
+                || $this->getPreviewAvailabilityService()->hasPreviewContent($uri)
+            );
 
         $this->setData('isPreviewEnabled', $isPreviewEnabled);
         $this->setData('displayPreview', $isPreviewEnabled && $hasPreviewContent);
@@ -259,5 +262,10 @@ class MediaManager extends tao_actions_SaSModule
     private function getDependsOnPropertyValidator(): ValidatorInterface
     {
         return $this->getPsrContainer()->get(DependsOnPropertyValidator::class);
+    }
+
+    private function getPreviewAvailabilityService(): PreviewAvailabilityService
+    {
+        return $this->getPsrContainer()->get(PreviewAvailabilityService::class);
     }
 }

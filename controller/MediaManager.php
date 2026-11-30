@@ -260,5 +260,4 @@ class MediaManager extends tao_actions_SaSModule
     {
         return $this->getPsrContainer()->get(DependsOnPropertyValidator::class);
     }
-
 }

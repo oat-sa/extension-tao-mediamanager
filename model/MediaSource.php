@@ -40,6 +40,8 @@ use tao_helpers_Uri;
 use tao_models_classes_FileNotFoundException;
 use GuzzleHttp\Psr7\Utils;
 use oat\generis\model\OntologyRdfs;
+use oat\generis\model\kernel\persistence\smoothsql\search\filter\Filter;
+use oat\generis\model\kernel\persistence\smoothsql\search\filter\FilterOperator;
 use oat\taoItems\model\media\AssetSearchQuery;
 use oat\taoItems\model\media\SharedMediaSearchSourceInterface;
 
@@ -166,9 +168,31 @@ class MediaSource extends Configurable implements
         bool $includeTotal = true
     ): array {
         $class = $this->getClass($scopeClassUri);
-        $filter = $mimeFilters === []
-            ? []
-            : [TaoMediaOntology::PROPERTY_MIME_TYPE => $mimeFilters];
+        $filter = [
+            new Filter(
+                TaoMediaOntology::PROPERTY_MIME_TYPE,
+                '',
+                FilterOperator::createIsNotNull()
+            ),
+        ];
+        if ($mimeFilters !== []) {
+            $filter[] = new Filter(
+                TaoMediaOntology::PROPERTY_MIME_TYPE,
+                array_shift($mimeFilters),
+                FilterOperator::createEqual(),
+                $mimeFilters
+            );
+        }
+        $filter[] = new Filter(
+            TaoMediaOntology::PROPERTY_LINK,
+            '',
+            FilterOperator::createIsNotNull()
+        );
+        $filter[] = new Filter(
+            TaoMediaOntology::PROPERTY_LINK,
+            '',
+            FilterOperator::createDifferent()
+        );
         $searchOptions = [
             'recursive' => true,
             'offset' => $offset,

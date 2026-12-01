@@ -72,6 +72,23 @@ define(['jquery', 'taoMediaManager/comments/assetClassCommentsPanel'], function 
 
     QUnit.module('API');
 
+    QUnit.test('denied comments access does not start an automatic request', function (assert) {
+        const $container = createContainer('urn:asset:restricted');
+        $container.find('.main-container').attr('data-comments-enabled', '0');
+        const result = assetCommentsPanel.init({
+            reset: true,
+            $container: $container,
+            storeFactory: function () {
+                assert.ok(false, 'must not create a comments store');
+                return createStoreStub();
+            },
+            panelFactory: createPanelStub
+        });
+
+        assert.strictEqual(result, null, 'asset form remains usable without comments');
+        assert.strictEqual($container.find('#asset-comments-side-panel').length, 0, 'no inaccessible panel');
+    });
+
     QUnit.test('module exposes init', function (assert) {
         assert.expect(2);
         assert.equal(typeof assetCommentsPanel, 'object', 'module is an object');

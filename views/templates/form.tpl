@@ -6,6 +6,7 @@ Template::inc('form_context.tpl', 'tao');
     <div
         class="main-container flex-container-main-form"
         data-asset-uri="<?= htmlspecialchars((string) (get_data('assetUri') ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+        data-comments-enabled="<?= get_data('itemCommentsEnabled') ? '1' : '0' ?>"
         data-mentions-enabled="<?= get_data('itemCommentsMentionsEnabled') ? '1' : '0' ?>"
         data-mime-type="<?= htmlspecialchars((string) (get_data('mimeType') ?? ''), ENT_QUOTES, 'UTF-8') ?>"
     >

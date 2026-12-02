@@ -31,6 +31,7 @@ use oat\oatbox\user\User;
 use oat\taoMediaManager\model\sharedStimulus\CopyCommand;
 use oat\taoMediaManager\model\sharedStimulus\CreateCommand;
 use oat\taoMediaManager\model\sharedStimulus\factory\CommandFactory;
+use GuzzleHttp\Psr7\Utils;
 use oat\taoMediaManager\model\sharedStimulus\PatchCommand;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -83,12 +84,14 @@ class CommandFactoryTest extends TestCase
         $request = $this->createMock(ServerRequestInterface::class);
         $request->method('getBody')
             ->willReturn(
-                json_encode(
-                    [
-                        'classUri' => self::CLASS_URI,
-                        'languageUri' => self::LANGUAGE_URI,
-                        'name' => self::NAME,
-                    ]
+                Utils::streamFor(
+                    json_encode(
+                        [
+                            'classUri' => self::CLASS_URI,
+                            'languageUri' => self::LANGUAGE_URI,
+                            'name' => self::NAME,
+                        ]
+                    )
                 )
             );
 

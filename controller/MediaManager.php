@@ -167,7 +167,7 @@ class MediaManager extends tao_actions_SaSModule
             if (!$resource->exists()) {
                 $this->returnJsonWithStatus([
                     'success' => false,
-                    'message' => __('The stylesheet could not be found.'),
+                    'message' => __('The media asset could not be found.'),
                 ], 404);
 
                 return;
@@ -191,7 +191,7 @@ class MediaManager extends tao_actions_SaSModule
             if (!$isMediaAsset) {
                 $this->returnJsonWithStatus([
                     'success' => false,
-                    'message' => __('The stylesheet could not be found.'),
+                    'message' => __('The media asset could not be found.'),
                 ], 404);
 
                 return;

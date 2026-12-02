@@ -38,6 +38,7 @@
     }
   },
   "require-dev": {
+    "guzzlehttp/psr7": "^2.0 || ^3.0",
     "mikey179/vfsstream": "~1"
   }
 }

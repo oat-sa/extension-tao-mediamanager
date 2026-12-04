@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2014 (original work) Open Assessment Technologies SA;
  *
@@ -23,9 +23,11 @@
 namespace oat\taoMediaManager\model;
 
 use common_report_Report as Report;
+use oat\oatbox\filesystem\File;
 use oat\oatbox\log\LoggerAwareTrait;
 use oat\oatbox\log\TaoLoggerAwareInterface;
 use oat\tao\model\taskQueue\QueueDispatcherInterface;
+use tao_helpers_File;
 use tao_helpers_form_Form as Form;
 use oat\tao\model\import\ImportHandlerHelperTrait;
 use oat\tao\model\import\TaskParameterProviderInterface;
@@ -130,6 +132,24 @@ class FileImporter implements
                             // 'uriResource' key is needed by javascript in tao/views/templates/form/import.tpl
                             ['uriResource' => $mediaResourceUri]
                         ));
+
+                        $misdetectedMime = $this->getMisdetectedStylesheetMime(
+                            $uploadedFile,
+                            (string) $fileInfo['name']
+                        );
+
+                        if ($misdetectedMime !== null) {
+                            $report->add(new Report(
+                                Report::TYPE_WARNING,
+                                __(
+                                    'The stylesheet "%s" is stored as text/css, but its content was detected as "%s". '
+                                    . 'Content sniffing is unreliable for CSS: remove the style and title tags '
+                                    . 'from the file, otherwise other tools may treat it as HTML.',
+                                    $fileInfo['name'],
+                                    $misdetectedMime
+                                )
+                            ));
+                        }
                     }
                 } else {
                     $report = $this->getZipImporter()->import($class, $form, $userId);
@@ -228,5 +248,24 @@ class FileImporter implements
     private function getQueueDispatcher(): QueueDispatcherInterface
     {
         return $this->getServiceLocator()->get(QueueDispatcherInterface::SERVICE_ID);
+    }
+
+    /**
+     * Content based MIME detection reports stylesheets as text/html when their text mentions an HTML tag,
+     * so the importer has to tell the user when that happens.
+     *
+     * @param string|File $uploadedFile
+     */
+    private function getMisdetectedStylesheetMime($uploadedFile, string $fileName): ?string
+    {
+        if (strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) !== 'css') {
+            return null;
+        }
+
+        $mimeType = $uploadedFile instanceof File
+            ? (string) $uploadedFile->getMimeType()
+            : (string) tao_helpers_File::getMimeType($uploadedFile);
+
+        return $mimeType === 'text/css' ? null : ($mimeType === '' ? 'unknown' : $mimeType);
     }
 }

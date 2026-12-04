@@ -23,9 +23,11 @@
 namespace oat\taoMediaManager\model;
 
 use common_report_Report as Report;
+use oat\oatbox\filesystem\File;
 use oat\oatbox\log\LoggerAwareTrait;
 use oat\oatbox\log\TaoLoggerAwareInterface;
 use oat\tao\model\taskQueue\QueueDispatcherInterface;
+use tao_helpers_File;
 use tao_helpers_form_Form as Form;
 use oat\tao\model\import\ImportHandlerHelperTrait;
 use oat\tao\model\import\TaskParameterProviderInterface;
@@ -252,7 +254,7 @@ class FileImporter implements
      * Content based MIME detection reports stylesheets as text/html when their text mentions an HTML tag,
      * so the importer has to tell the user when that happens.
      *
-     * @param string|\oat\oatbox\filesystem\File $uploadedFile
+     * @param string|File $uploadedFile
      */
     private function getMisdetectedStylesheetMime($uploadedFile, string $fileName): ?string
     {
@@ -260,9 +262,9 @@ class FileImporter implements
             return null;
         }
 
-        $mimeType = $uploadedFile instanceof \oat\oatbox\filesystem\File
+        $mimeType = $uploadedFile instanceof File
             ? (string) $uploadedFile->getMimeType()
-            : (string) \tao_helpers_File::getMimeType($uploadedFile);
+            : (string) tao_helpers_File::getMimeType($uploadedFile);
 
         return $mimeType === 'text/css' ? null : ($mimeType === '' ? 'unknown' : $mimeType);
     }

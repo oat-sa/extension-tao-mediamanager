@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace oat\taoMediaManager\controller;
 
+use common_Logger;
+use Throwable;
 use oat\tao\model\http\ContentDetector;
 use oat\tao\model\ClientLibConfigRegistry;
 use oat\tao\model\featureFlag\WProofreaderClientConfigHandler;
@@ -112,10 +114,7 @@ class MediaManager extends tao_actions_SaSModule
         try {
             // jQuery $.ajax sends this header by default; a cross-site form POST cannot set it.
             if (!$this->getPsrRequest()->hasHeader('X-Requested-With')) {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('Unable to process your request.'),
-                ], 400);
+                $this->returnErrorWithStatus(__('Unable to process your request.'), 400);
 
                 return;
             }
@@ -124,10 +123,7 @@ class MediaManager extends tao_actions_SaSModule
             $uri = is_string($uri) ? trim($uri) : '';
 
             if ($uri === '') {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('The media asset is missing.'),
-                ], 400);
+                $this->returnErrorWithStatus(__('The media asset is missing.'), 400);
 
                 return;
             }
@@ -136,28 +132,22 @@ class MediaManager extends tao_actions_SaSModule
             $name = is_string($label) ? trim($label) : '';
 
             if ($name === '') {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('The name cannot be empty.'),
-                ], 400);
+                $this->returnErrorWithStatus(__('The name cannot be empty.'), 400);
 
                 return;
             }
 
             if (mb_strlen($name) > 255) {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('The name cannot be longer than 255 characters.'),
-                ], 400);
+                $this->returnErrorWithStatus(__('The name cannot be longer than 255 characters.'), 400);
 
                 return;
             }
 
             if (strpbrk($name, '/\\') !== false) {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('The name cannot contain a slash: the folder is not part of the name.'),
-                ], 400);
+                $this->returnErrorWithStatus(
+                    __('The name cannot contain a slash: the folder is not part of the name.'),
+                    400
+                );
 
                 return;
             }
@@ -165,10 +155,7 @@ class MediaManager extends tao_actions_SaSModule
             $resource = new core_kernel_classes_Resource(tao_helpers_Uri::decode($uri));
 
             if (!$resource->exists()) {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('The media asset could not be found.'),
-                ], 404);
+                $this->returnErrorWithStatus(__('The media asset could not be found.'), 404);
 
                 return;
             }
@@ -189,19 +176,13 @@ class MediaManager extends tao_actions_SaSModule
             }
 
             if (!$isMediaAsset) {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('The media asset could not be found.'),
-                ], 404);
+                $this->returnErrorWithStatus(__('The media asset could not be found.'), 404);
 
                 return;
             }
 
             if (!$this->getPermissionService()->isAllowedToEditResource($resource, $this->getSession()->getUser())) {
-                $this->returnJsonWithStatus([
-                    'success' => false,
-                    'message' => __('You are not allowed to edit this resource.'),
-                ], 403);
+                $this->returnErrorWithStatus(__('You are not allowed to edit this resource.'), 403);
 
                 return;
             }
@@ -212,19 +193,16 @@ class MediaManager extends tao_actions_SaSModule
                 'success' => true,
                 'label' => $resource->getLabel(),
             ]);
-        } catch (\Throwable $e) {
-            \common_Logger::e(
+        } catch (Throwable $e) {
+            common_Logger::e(
                 $e->getMessage(),
                 [
-                    \common_Logger::CONTEXT_ERROR_FILE => $e->getFile(),
-                    \common_Logger::CONTEXT_ERROR_LINE => $e->getLine(),
+                    common_Logger::CONTEXT_ERROR_FILE => $e->getFile(),
+                    common_Logger::CONTEXT_ERROR_LINE => $e->getLine(),
                 ]
             );
 
-            $this->returnJsonWithStatus([
-                'success' => false,
-                'message' => __('The name could not be changed, please try again.'),
-            ], 500);
+            $this->returnErrorWithStatus(__('The name could not be changed, please try again.'), 500);
         }
     }
 
@@ -342,11 +320,25 @@ class MediaManager extends tao_actions_SaSModule
         return $this->getRequest()->getParameter('uri');
     }
 
+    /**
+     * Sends a JSON body and overrides the HTTP status code of the response.
+     */
     private function returnJsonWithStatus(array $data, int $status): void
     {
         $this->returnJson($data);
 
         $this->response = $this->response->withStatus($status);
+    }
+
+    /**
+     * Sends a failed JSON response with the given message and HTTP status.
+     */
+    private function returnErrorWithStatus(string $message, int $status): void
+    {
+        $this->returnJsonWithStatus([
+            'success' => false,
+            'message' => $message,
+        ], $status);
     }
 
     private function getFormInstance(

@@ -28,6 +28,7 @@ use oat\generis\model\data\Ontology;
 use oat\taoQtiItem\model\qti\container\ContainerItemBody;
 use oat\taoQtiItem\model\qti\Element;
 use oat\taoQtiItem\model\qti\Service as ItemsService;
+use oat\taoMediaManager\model\MediaSource;
 use tao_helpers_Uri;
 
 class ItemMediaCollector
@@ -48,7 +49,7 @@ class ItemMediaCollector
 
         foreach ($this->getImgElements($itemBody) as $element) {
             $mediaUris[] = tao_helpers_Uri::decode(str_replace(
-                'taomedia://mediamanager/',
+                MediaSource::SCHEME_NAME,
                 '',
                 $element->getAttributeValue('src')
             ));
@@ -56,7 +57,7 @@ class ItemMediaCollector
 
         foreach ($this->getSharedStimulus($itemBody) as $element) {
             $mediaUris[] = tao_helpers_Uri::decode(str_replace(
-                'taomedia://mediamanager/',
+                MediaSource::SCHEME_NAME,
                 '',
                 $element->getAttributeValue('href')
             ));
@@ -65,12 +66,12 @@ class ItemMediaCollector
         foreach ((array) $item->getStylesheets() as $stylesheet) {
             $href = $stylesheet->getAttributeValue('href');
 
-            if (strpos((string) $href, 'taomedia://mediamanager/') !== 0) {
+            if (strpos((string) $href, MediaSource::SCHEME_NAME) !== 0) {
                 continue;
             }
 
             $mediaUris[] = tao_helpers_Uri::decode(str_replace(
-                'taomedia://mediamanager/',
+                MediaSource::SCHEME_NAME,
                 '',
                 $href
             ));

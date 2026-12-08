@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-19 08:34\n"
+"PO-Revision-Date: 2026-12-08 03:04\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ja\n"
@@ -71,7 +71,7 @@ msgid "Authoring"
 msgstr "オーサリング"
 
 msgid "Back to Manage Assets"
-msgstr "資産の管理に戻る"
+msgstr "メディアの管理に戻る"
 
 msgid "Background color"
 msgstr "背景色"

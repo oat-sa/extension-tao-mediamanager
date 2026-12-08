@@ -13,6 +13,7 @@ namespace oat\taoMediaManager\model\classes\ServiceProvider;
 
 use oat\generis\model\data\Ontology;
 use oat\generis\model\DependencyInjection\ContainerServiceProviderInterface;
+use oat\generis\model\kernel\persistence\smoothsql\search\ComplexSearchService;
 use oat\oatbox\log\LoggerService;
 use oat\tao\model\accessControl\ActionAccessControl;
 use oat\tao\model\accessControl\PermissionChecker;
@@ -51,9 +52,11 @@ use oat\taoMediaManager\model\sharedStimulus\service\StoreService;
 use oat\taoMediaManager\model\sharedStimulus\specification\SharedStimulusResourceSpecification;
 use oat\taoMediaManager\model\TaoMediaOntology;
 use oat\taoMediaManager\model\Specification\MediaClassSpecification;
+use oat\taoMediaManager\model\media\MediaLibrary;
 use oat\taoMediaManager\model\media\MediaManagerAssetTreeBuilder;
 use oat\taoMediaManager\model\transcription\TranscriptionMimeTypesProvider;
 use oat\taoItems\model\media\AssetTreeBuilder;
+use oat\taoItems\model\media\MediaLibraryInterface;
 use oat\taoQtiItem\model\qti\event\UpdatedItemEventDispatcher;
 use oat\taoQtiItem\model\qti\parser\TextReaderReferencesExtractor as QtiTextReaderReferencesExtractor;
 use oat\taoQtiItem\model\qti\parser\ElementReferencesExtractor;
@@ -292,6 +295,13 @@ class MediaServiceProvider implements ContainerServiceProviderInterface
                 [
                     AssetTreeBuilder::OPTION_PAGINATION_LIMIT => 15,
                 ],
+            ]);
+
+        $services
+            ->set(MediaLibraryInterface::SERVICE_ID, MediaLibrary::class)
+            ->public()
+            ->args([
+                service(ComplexSearchService::SERVICE_ID),
             ]);
     }
 }

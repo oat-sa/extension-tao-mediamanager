@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2020 (original work) Open Assessment Technologies SA;
  */
@@ -34,6 +34,7 @@ class ItemUpdatedEventProcessor extends ConfigurableService implements EventProc
     private const OBJECT_ELEMENT_REFERENCES_KEY = 'objectElementReferences';
     private const IMG_ELEMENT_REFERENCES_KEY = 'imgElementReferences';
     private const TEXT_READER_ELEMENT_REFERENCES_KEY = 'textReaderElementReferences';
+    private const STYLESHEET_ELEMENT_REFERENCES_KEY = 'stylesheetElementReferences';
 
     /**
      * @inheritDoc
@@ -54,6 +55,8 @@ class ItemUpdatedEventProcessor extends ConfigurableService implements EventProc
 
     private function mustUpdateItemRelation(array $data): bool
     {
+        // The stylesheet key only participates in the aggregation: a stylesheet-only payload
+        // does not prove a complete relation set.
         return array_key_exists(self::INCLUDE_ELEMENT_REFERENCES_KEY, $data)
             || array_key_exists(self::OBJECT_ELEMENT_REFERENCES_KEY, $data)
             || array_key_exists(self::IMG_ELEMENT_REFERENCES_KEY, $data)
@@ -67,7 +70,8 @@ class ItemUpdatedEventProcessor extends ConfigurableService implements EventProc
                 $data[self::INCLUDE_ELEMENT_REFERENCES_KEY] ?? [],
                 $data[self::OBJECT_ELEMENT_REFERENCES_KEY] ?? [],
                 $data[self::IMG_ELEMENT_REFERENCES_KEY] ?? [],
-                $data[self::TEXT_READER_ELEMENT_REFERENCES_KEY] ?? []
+                $data[self::TEXT_READER_ELEMENT_REFERENCES_KEY] ?? [],
+                $data[self::STYLESHEET_ELEMENT_REFERENCES_KEY] ?? []
             )
         );
     }

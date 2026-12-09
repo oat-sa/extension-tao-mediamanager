@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-18 10:17\n"
+"PO-Revision-Date: 2026-12-09 02:59\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: de\n"
@@ -488,6 +488,27 @@ msgstr "Die Datei \"%s\" fehlt eine Erweiterung."
 msgid "The file you tried to upload is not valid"
 msgstr "Die hochgeladene Datei ist ungültig"
 
+msgid "The media asset could not be found."
+msgstr "Das Medienelement konnte nicht gefunden werden."
+
+msgid "The media asset is missing."
+msgstr "Das Medienmaterial fehlt."
+
+msgid "The name cannot be empty."
+msgstr "Der Name darf nicht leer sein."
+
+msgid "The name cannot be longer than 255 characters."
+msgstr "Der Name darf nicht länger als 255 Zeichen sein."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Der Name darf keinen Schrägstrich enthalten: Der Ordner ist nicht Teil des Namens."
+
+msgid "The name could not be changed, please try again."
+msgstr "Der Name konnte nicht geändert werden, bitte versuchen Sie es erneut."
+
+msgid "The stylesheet \"%s\" is stored as text/css, but its content was detected as \"%s\". Content sniffing is unreliable for CSS: remove the style and title tags from the file, otherwise other tools may treat it as HTML."
+msgstr "Das Stylesheet \"%s\" wird als text/css gespeichert, aber sein Inhalt wurde als \"%s\" erkannt. Content-Sniffing ist für CSS unzuverlässig: Entfernen Sie die Style- und Titel-Tags aus der Datei, sonst können andere Tools sie als HTML behandeln."
+
 msgid "There was a problem downloading your CSS, please try again."
 msgstr "Es gab ein Problem beim Download des CSS, bitte erneut versuchen."
 
@@ -511,6 +532,9 @@ msgstr "Das Archiv konnte nicht extrahiert werden"
 
 msgid "Unable to import"
 msgstr "Import nicht möglich"
+
+msgid "Unable to process your request."
+msgstr "Ihre Anfrage konnte nicht verarbeitet werden."
 
 msgid "Unused: %d"
 msgstr "Unbenutzt: %d"
@@ -538,6 +562,9 @@ msgstr "Unbenutzter gemeinsamer Stimulus \"%s\" (%s ) löschen"
 
 msgid "You are about to delete the class"
 msgstr "Sie sind dabei, die Klasse zu löschen"
+
+msgid "You are not allowed to edit this resource."
+msgstr "Sie sind nicht berechtigt, diese Ressource zu bearbeiten."
 
 msgid "you are trying to delete is too large and contains too many subclasses."
 msgstr "Das zu löschende Element ist zu groß und enthält zu viele Unterklassen."

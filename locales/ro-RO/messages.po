@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-18 10:17\n"
+"PO-Revision-Date: 2026-12-09 02:59\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ro\n"
@@ -488,6 +488,27 @@ msgstr "Fişierului \"%s\" îi lipseşte o extensie."
 msgid "The file you tried to upload is not valid"
 msgstr "Fișierul pe care ai încercat să-l încarci nu este valid"
 
+msgid "The media asset could not be found."
+msgstr "Activul media nu a putut fi gasit."
+
+msgid "The media asset is missing."
+msgstr "Activul media lipsește."
+
+msgid "The name cannot be empty."
+msgstr "Numele nu poate fi gol."
+
+msgid "The name cannot be longer than 255 characters."
+msgstr "Numele nu poate fi mai lung de 255 de caractere."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Numele nu poate conține un slash: folderul nu face parte din nume."
+
+msgid "The name could not be changed, please try again."
+msgstr "Numele nu a putut fi schimbat, încercați din nou."
+
+msgid "The stylesheet \"%s\" is stored as text/css, but its content was detected as \"%s\". Content sniffing is unreliable for CSS: remove the style and title tags from the file, otherwise other tools may treat it as HTML."
+msgstr "Foaia de stil \"%s\" este stocată ca text/css, dar conținutul său a fost detectat ca \"%s\". Sniffing-ul conținutului nu este de încredere pentru CSS: elimina stilul și titlul tag-uri din fișier, în caz contrar alte instrumente îl pot trata ca HTML."
+
 msgid "There was a problem downloading your CSS, please try again."
 msgstr "A apărut o eroare la descărcarea CSS-ului, te rugăm să încerci din nou."
 
@@ -511,6 +532,9 @@ msgstr "Imposibil de extras arhiva"
 
 msgid "Unable to import"
 msgstr "Imposibil de importat"
+
+msgid "Unable to process your request."
+msgstr "Cererea ta nu poate fi procesată."
 
 msgid "Unused: %d"
 msgstr "Neutilizat: %d"
@@ -538,6 +562,9 @@ msgstr "Ar şterge stimulul partajat neutilizat \"%s\" (%s)"
 
 msgid "You are about to delete the class"
 msgstr "Urmează să ştergeţi clasa"
+
+msgid "You are not allowed to edit this resource."
+msgstr "Nu ai permisiunea de a edita această resursă."
 
 msgid "you are trying to delete is too large and contains too many subclasses."
 msgstr "încercaţi să ştergeţi este prea mare şi conţine prea multe subclase."

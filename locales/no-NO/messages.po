@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-18 10:17\n"
+"PO-Revision-Date: 2026-12-09 02:59\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: no\n"
@@ -488,6 +488,27 @@ msgstr "Filen \"%s\" mangler en utvidelse."
 msgid "The file you tried to upload is not valid"
 msgstr ""
 
+msgid "The media asset could not be found."
+msgstr "Mediaressursen ble ikke funnet."
+
+msgid "The media asset is missing."
+msgstr "Media asset mangler."
+
+msgid "The name cannot be empty."
+msgstr "Navnet kan ikke være tomt."
+
+msgid "The name cannot be longer than 255 characters."
+msgstr "Navnet kan ikke være lengre enn 255 tegn."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Navnet kan ikke inneholde en skråstrek: Mappen er ikke en del av navnet."
+
+msgid "The name could not be changed, please try again."
+msgstr "Navnet kunne ikke endres, prøv igjen."
+
+msgid "The stylesheet \"%s\" is stored as text/css, but its content was detected as \"%s\". Content sniffing is unreliable for CSS: remove the style and title tags from the file, otherwise other tools may treat it as HTML."
+msgstr "Stilarketen \"%s\" lagres som tekst/css, men innholdet ble oppdaget som \"%s\". Innholds sniffing er upålitelig for CSS: fjern stil- og tittel-taggene fra filen, ellers kan andre verktøy behandle det som HTML."
+
 msgid "There was a problem downloading your CSS, please try again."
 msgstr ""
 
@@ -511,6 +532,9 @@ msgstr ""
 
 msgid "Unable to import"
 msgstr ""
+
+msgid "Unable to process your request."
+msgstr "Kan ikke behandle forespørselen din."
 
 msgid "Unused: %d"
 msgstr "Ubrukt: %d"
@@ -538,6 +562,9 @@ msgstr "Vil slette ubrukt delt stimulus \"%s\" (%s)"
 
 msgid "You are about to delete the class"
 msgstr ""
+
+msgid "You are not allowed to edit this resource."
+msgstr "Du har ikke rettigheter til å redigere denne ressursen."
 
 msgid "you are trying to delete is too large and contains too many subclasses."
 msgstr ""

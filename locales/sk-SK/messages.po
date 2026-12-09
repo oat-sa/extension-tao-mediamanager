@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-18 10:17\n"
+"PO-Revision-Date: 2026-12-09 02:59\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: sk\n"
@@ -488,6 +488,27 @@ msgstr "Súboru „%s“ chýba prípona."
 msgid "The file you tried to upload is not valid"
 msgstr "Súbor, ktorý ste sa pokúsili nahrať, nie je platný"
 
+msgid "The media asset could not be found."
+msgstr "Mediálny podklad sa nepodarilo nájsť."
+
+msgid "The media asset is missing."
+msgstr "Chýba mediálny prvok."
+
+msgid "The name cannot be empty."
+msgstr "Názov nemôže byť prázdny."
+
+msgid "The name cannot be longer than 255 characters."
+msgstr "Názov nemôže byť dlhší ako 255 znakov."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Názov nemôže obsahovať lomítko: priečinok nie je súčasťou názvu."
+
+msgid "The name could not be changed, please try again."
+msgstr "Názov sa nepodarilo zmeniť, skúste to znova."
+
+msgid "The stylesheet \"%s\" is stored as text/css, but its content was detected as \"%s\". Content sniffing is unreliable for CSS: remove the style and title tags from the file, otherwise other tools may treat it as HTML."
+msgstr "Štýlový hárok „%s“ je uložený ako text/css, ale jeho obsah bol detekovaný ako „%s“. Číhanie obsahu je pre CSS nespoľahlivé: odstráňte značky štýlu a názvu zo súboru, inak ho iné nástroje môžu považovať za HTML."
+
 msgid "There was a problem downloading your CSS, please try again."
 msgstr "Pri sťahovaní vášho CSS sa vyskytol problém, skúste to znova."
 
@@ -511,6 +532,9 @@ msgstr "Nepodarilo sa extrahovať archív"
 
 msgid "Unable to import"
 msgstr "Nepodarilo sa importovať"
+
+msgid "Unable to process your request."
+msgstr "Vašu žiadosť sa nepodarilo spracovať."
 
 msgid "Unused: %d"
 msgstr "Nepoužité: %d"
@@ -538,6 +562,9 @@ msgstr "Odstránil by sa nepoužívaný zdieľaný podnet „%s“ (%s)"
 
 msgid "You are about to delete the class"
 msgstr "Chystáte sa odstrániť priečinok"
+
+msgid "You are not allowed to edit this resource."
+msgstr "Nemáte povolenie upravovať tento zdroj."
 
 msgid "you are trying to delete is too large and contains too many subclasses."
 msgstr "ktorý sa pokúšate odstrániť, je príliš veľký a obsahuje príliš veľa podpriečinkov."

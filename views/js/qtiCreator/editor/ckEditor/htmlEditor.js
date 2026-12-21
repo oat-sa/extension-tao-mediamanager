@@ -59,6 +59,89 @@ define([
     //prevent auto inline editor creation:
     CKEditor.disableAutoInline = true;
 
+    function isBold(element) {
+        return Number(element.getComputedStyle('font-weight')) >= 600;
+    }
+
+    function getHeadingSelection(editor) {
+        const selection = editor.getSelection();
+        const ranges = selection?.getRanges(true);
+        if (ranges?.length !== 1) {
+            return null;
+        }
+
+        const headingSelector = 'h1, h2, h3, h4, h5, h6';
+        const start = selection.getStartElement();
+        const heading = start?.$.closest(headingSelector);
+        if (!heading || !editor.editable().$.contains(heading)) {
+            return null;
+        }
+
+        const [range] = ranges;
+        if (!range.collapsed) {
+            // A whole-heading selection can have its range boundaries outside the heading.
+            const end = range.getBoundaryNodes().endNode?.$;
+            const endElement = end?.nodeType === CKEditor.NODE_ELEMENT ? end : end?.parentElement;
+            if (endElement?.closest(headingSelector) !== heading) {
+                return null;
+            }
+        }
+
+        return { range, bold: isBold(start) };
+    }
+
+    function decorateHeadingBold(editor) {
+        const command = editor.getCommand('bold');
+        if (!command || !editor.editable().$.closest('.tao-advance-passage-authoring')) {
+            return;
+        }
+
+        // Apply the override inside existing emphasis so nested tags cannot override it.
+        const weightStyle = weight => new CKEditor.style({
+            element: 'span',
+            styles: { 'font-weight': weight },
+            childRule: () => false
+        });
+        const regular = weightStyle('normal');
+        const bold = weightStyle('bold');
+
+        // Run after basicstyles, which sets command state using explicit inline markup.
+        editor.on('selectionChange', () => {
+            const heading = getHeadingSelection(editor);
+            if (heading && command.state !== CKEditor.TRISTATE_DISABLED) {
+                command.setState(heading.bold ? CKEditor.TRISTATE_ON : CKEditor.TRISTATE_OFF);
+            }
+        }, null, null, 20);
+
+        command.on('exec', () => {
+            const heading = getHeadingSelection(editor);
+            if (!heading) {
+                return;
+            }
+
+            if (heading.bold) {
+                editor.applyStyle(regular);
+            } else if (heading.range.collapsed) {
+                // Removing a style at a caret can unstyle the entire containing span.
+                editor.applyStyle(bold);
+            } else {
+                editor.removeStyle(regular);
+                const [range] = editor.getSelection().getRanges(true);
+                const walker = new CKEditor.dom.walker(range);
+                walker.evaluator = node => node.type !== CKEditor.NODE_TEXT ||
+                    !node.getText().trim() ||
+                    isBold(node.getParent());
+                if (!walker.checkForward()) {
+                    editor.applyStyle(bold);
+                }
+            }
+
+            editor.forceNextSelectionCheck();
+            editor.selectionChange(true);
+            return false;
+        });
+    }
+
     /**
      * @param {JQuery} $editable - the element to be transformed into an editor
      * @param {JQuery} $editableContainer - the container of the editor
@@ -161,6 +244,7 @@ define([
                 instanceReady: function (e) {
                     let widgets = {};
                     const editor = e.editor;
+                    decorateHeadingBold(editor);
 
                     //store it in editable elt data attr
                     $editable.data('editor', editor);

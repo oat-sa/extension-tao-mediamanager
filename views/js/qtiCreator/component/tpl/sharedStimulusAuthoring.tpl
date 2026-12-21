@@ -25,7 +25,8 @@
 
             <div id="item-editor-scoll-container">
                 <div id="item-editor-scroll-outer">
-                    <div id="item-editor-scroll-inner">
+                    <div id="item-editor-scroll-inner"
+                         {{#if advanceHeadingStylesEnabled}}class="tao-advance-passage-authoring"{{/if}}>
                         <!-- item goes here -->
                     </div>
                 </div>

@@ -67,6 +67,12 @@ describe('Assets', () => {
      */
     describe('Asset authoring and deletion', () => {
         it('can click passage Authoring & check all blocks present', function () {
+            cy.window().then(win => new Cypress.Promise(resolve => {
+                win.require(['context'], context => {
+                    context.featureFlags.FEATURE_FLAG_TAO_ADVANCE_ONLY = true;
+                    resolve();
+                });
+            }));
             cy.get(selectors.authoringAsset).click();
             cy.get(selectors.assetAuthoringPanel).find('li[data-qti-class="_container"]');
             cy.getSettled(selectors.assetAuthoringCanvas).should('have.length', 1);
@@ -81,6 +87,33 @@ describe('Assets', () => {
             cy.get('.widget-box.widget-block.widget-textBlock').click();
             cy.getSettled('#toolbar-top .cke').should('be.visible');
             cy.getSettled('#toolbar-top .cke .cke_toolbar').should('have.length', 5);
+        });
+
+        it('can unbold only the selected word in a bold-by-default heading', () => {
+            cy.get('.widget-textBlock [data-html-editable]').then($editable => {
+                return new Cypress.Promise(resolve => {
+                    $editable[0].ownerDocument.defaultView.require(['jquery'], $ => {
+                        const editor = $($editable[0]).data('editor');
+                        editor.setData('<h2>Selected and untouched</h2>', {
+                            callback() {
+                                editor.focus();
+                                const text = editor.editable().findOne('h2').getFirst();
+                                const range = editor.createRange();
+                                range.setStart(text, 0);
+                                range.setEnd(text, 'Selected'.length);
+                                editor.getSelection().selectRanges([range]);
+                                editor.selectionChange(true);
+                                resolve();
+                            }
+                        });
+                    });
+                });
+            });
+            cy.get('#toolbar-top .cke_button__bold').should('have.attr', 'aria-pressed', 'true');
+            cy.get('#toolbar-top .cke_button__bold').click();
+            cy.get('.widget-textBlock h2 span')
+                .should('have.text', 'Selected')
+                .and('have.css', 'font-weight', '400');
         });
 
         it('can save asset with A-block in it', function () {
@@ -106,6 +139,12 @@ describe('Assets', () => {
             cy.get(selectors.assetAuthoringPanel).find('li[data-qti-class="_container"]');
             cy.getSettled(selectors.assetAuthoringCanvas).should('have.length', 1);
             cy.get('.widget-box.widget-block.widget-textBlock').should('exist');
+            cy.get('.widget-textBlock h2')
+                .should('have.text', 'Selected and untouched')
+                .and('have.css', 'font-weight', '700');
+            cy.get('.widget-textBlock h2 span')
+                .should('have.text', 'Selected')
+                .and('have.css', 'font-weight', '400');
         });
     });
 });

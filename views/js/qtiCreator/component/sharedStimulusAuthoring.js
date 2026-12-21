@@ -28,7 +28,8 @@ define([
     'context',
     'css!taoQtiItemCss/qti-runner.css',
     'css!taoQtiItemCss/themes/default.css',
-    'css!taoQtiItemCss/item-creator.css'
+    'css!taoQtiItemCss/item-creator.css',
+    'css!taoMediaManagerCss/media.css'
 ], function (
     _,
     componentFactory,
@@ -107,6 +108,7 @@ define([
 
         const plugins = Array.isArray(config.plugins) ? config.plugins : [];
         config.plugins = [...defaultPlugins, ...plugins];
+        config.advanceHeadingStylesEnabled = context.featureFlags?.FEATURE_FLAG_TAO_ADVANCE_ONLY === true;
 
         const pluginLoader = pluginLoaderFactory();
 

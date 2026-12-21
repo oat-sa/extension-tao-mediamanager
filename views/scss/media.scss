@@ -23,6 +23,10 @@
     }
 }
 
+#item-editor-scroll-inner.tao-advance-passage-authoring :where(.item-editor-item) :is(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+}
+
 #item-editor-scope {
     .left-bar {
         .tool-group {

@@ -53,14 +53,9 @@ define([
             const assetDataUrl = urlUtil.route('get', serviceController, serviceExtension);
             const assetDataStyles = urlUtil.route('getStylesheets', 'SharedStimulusStyling', serviceExtension);
             const assetId = uri.decode($panel.attr('data-id'));
-            let previewEnabled = false;
 
-            request(assetDataUrl, { id: assetId })
+            request(assetDataUrl, { id: assetId, includePreviewAvailability: 1 })
                 .then((response) => {
-                    if (response.permissions.includes('READ')) {
-                        previewEnabled = true;
-                    }
-                }).then(() => {
                     const lang =
                         (config && config.properties && config.properties.lang) || 'en-US';
 
@@ -81,7 +76,8 @@ define([
                             path: 'taomedia://mediamanager/',
                             root: 'mediamanager',
                             lang: lang,
-                            previewEnabled: previewEnabled,
+                            previewEnabled: response.permissions.includes('READ'),
+                            externalPreviewAllowed: response.externalPreviewAllowed === true,
                             loadCssUrl: urlUtil.route('load', 'SharedStimulusStyling', 'taoMediaManager'),
                             saveCssUrl: urlUtil.route('save', 'SharedStimulusStyling', 'taoMediaManager'),
                             downloadCssUrl: urlUtil.route('loadStylesheet', 'SharedStimulusStyling', 'taoMediaManager')

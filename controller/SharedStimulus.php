@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2020-2021 (original work) Open Assessment Technologies SA;
  *
@@ -23,9 +23,11 @@ declare(strict_types=1);
 
 namespace oat\taoMediaManager\controller;
 
+use common_ext_ExtensionsManager;
 use common_session_SessionManager;
 use oat\oatbox\log\LoggerAwareTrait;
 use oat\tao\model\accessControl\data\DataAccessControl;
+use oat\tao\model\ClientLibConfigRegistry;
 use oat\tao\model\http\formatter\ResponseFormatter;
 use oat\tao\model\http\response\ErrorJsonResponse;
 use oat\tao\model\http\response\SuccessJsonResponse;
@@ -37,6 +39,7 @@ use oat\taoMediaManager\model\sharedStimulus\repository\SharedStimulusRepository
 use oat\taoMediaManager\model\sharedStimulus\service\CreateService;
 use oat\taoMediaManager\model\sharedStimulus\SharedStimulus as SharedStimulusObject;
 use oat\taoMediaManager\model\sharedStimulus\service\PatchService;
+use oat\taoQtiTestPreviewer\controller\Previewer;
 use tao_actions_SaSModule;
 use Throwable;
 
@@ -83,15 +86,17 @@ class SharedStimulus extends tao_actions_SaSModule
             ->withJsonHeader();
 
         try {
+            $request = $this->getPsrRequest();
             $command = $this->getQueryFactory()
-                ->makeFindQueryByRequest($this->getPsrRequest());
+                ->makeFindQueryByRequest($request);
 
             $this->validateReadPermission($command->getId());
 
             $sharedStimulus = $this->getSharedStimulusRepository()
                 ->find($command);
 
-            $this->renderSharedStimulus($formatter, $sharedStimulus);
+            $includeExternalPreview = ($request->getQueryParams()['includePreviewAvailability'] ?? null) === '1';
+            $this->renderSharedStimulus($formatter, $sharedStimulus, $includeExternalPreview);
         } catch (Throwable $exception) {
             $this->logError(sprintf('Error retrieving Shared Stimulus: %s', $exception->getMessage()));
 
@@ -134,14 +139,38 @@ class SharedStimulus extends tao_actions_SaSModule
         $this->setResponse($formatter->format($this->getPsrResponse()));
     }
 
-    private function renderSharedStimulus(ResponseFormatter $formatter, SharedStimulusObject $sharedStimulus): void
-    {
+    private function renderSharedStimulus(
+        ResponseFormatter $formatter,
+        SharedStimulusObject $sharedStimulus,
+        bool $includeExternalPreview = false
+    ): void {
         $data = $sharedStimulus->jsonSerialize();
         if (isset($data['body'])) {
             $data['body'] = $this->getSharedStimulusAttributesParser()->parse($sharedStimulus);
         }
         $data['permissions'] = $this->getPreviewPermission();
+        if ($includeExternalPreview) {
+            $data['externalPreviewAllowed'] = in_array(self::PERMISSION_READ, $data['permissions'], true)
+                && $this->canUseExternalPreview($sharedStimulus->getId());
+        }
         $formatter->withBody(new SuccessJsonResponse($data));
+    }
+
+    private function canUseExternalPreview(string $id): bool
+    {
+        $extensions = $this->getServiceLocator()->get(common_ext_ExtensionsManager::SERVICE_ID);
+        $clientConfigs = $this->getPsrContainer()->get(ClientLibConfigRegistry::class)->getMap();
+
+        return $extensions->isEnabled('taoStudio')
+            && $extensions->isEnabled('taoTestPreviewUILoader')
+            && in_array(
+                'qtiItemNUI',
+                array_column($clientConfigs['taoItems/previewer/factory']['previewers'] ?? [], 'id'),
+                true
+            )
+            && $this->hasAccess(MediaManager::class, 'authoring')
+            && $this->hasWriteAccess($id)
+            && $this->hasAccess(Previewer::class, 'getTokens');
     }
 
     private function getPreviewPermission(): array

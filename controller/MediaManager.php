@@ -250,6 +250,99 @@ class MediaManager extends tao_actions_SaSModule
     }
 
     /**
+     * Queue duplication for selected assets and asset classes.
+     *
+     * @requiresRight ids READ
+     */
+    public function bulkDuplicate(): void
+    {
+        if (!$this->isRequestPost()) {
+            throw new \common_exception_MethodNotAllowed();
+        }
+
+        try {
+            $this->validateCsrf();
+        } catch (\common_exception_Unauthorized $exception) {
+            $this->response = $this->getPsrResponse()->withStatus(403, __('Unable to process your request'));
+            return;
+        }
+
+        $body = $this->getPsrRequest()->getParsedBody();
+        $selection = is_array($body) ? ($body['ids'] ?? null) : null;
+        if (!is_array($selection) || $selection === []) {
+            $this->returnJson(['success' => false, 'errorMessage' => __('Select at least one asset.')], 400);
+            return;
+        }
+
+        $ids = [];
+        $instanceClasses = [];
+        $classes = [];
+        foreach ($selection as $entry) {
+            if (!is_array($entry) || !is_string($entry['id'] ?? null) || !is_string($entry['signature'] ?? null)) {
+                $this->returnJson(['success' => false, 'errorMessage' => __('Invalid asset selection.')], 400);
+                return;
+            }
+            $this->signatureValidator->checkSignature($entry['signature'], $entry['id']);
+            $this->validateInstanceRoot($entry['id']);
+            $resource = $this->getResource($entry['id']);
+            if ($resource->isClass()) {
+                $class = $this->getClass($entry['id']);
+                $parent = current($class->getParentClasses());
+                $expectedParent = $entry['classUri'] ?? null;
+                if (!$parent || !is_string($expectedParent) || $parent->getUri() !== $expectedParent) {
+                    $this->returnJson(
+                        ['success' => false, 'errorMessage' => __('The selected class has changed parent.')],
+                        400
+                    );
+                    return;
+                }
+                $classes[$class->getUri()] = ['parent' => $parent->getUri()];
+                continue;
+            }
+            $types = $this->getResource($entry['id'])->getTypes();
+            if (count($types) !== 1) {
+                $this->returnJson(['success' => false, 'errorMessage' => __('Invalid resource class.')], 400);
+                return;
+            }
+            $actualClass = reset($types)->getUri();
+            $expectedClass = $entry['classUri'] ?? null;
+            if ($expectedClass !== null && $expectedClass !== $actualClass) {
+                $this->returnJson(
+                    ['success' => false, 'errorMessage' => __('The selected resource has changed class.')],
+                    400
+                );
+                return;
+            }
+            $instanceClasses[$entry['id']] = $actualClass;
+            $ids[] = $entry['id'];
+        }
+
+        try {
+            $task = $this->getPsrContainer()->get(\oat\tao\model\taskQueue\QueueDispatcherInterface::SERVICE_ID)
+                ->createTask(
+                    new \oat\taoMediaManager\model\task\BulkDuplicateAssetsTask(),
+                    [
+                        'ids' => array_values(array_unique($ids)),
+                        'classes' => $classes,
+                        'instanceClasses' => $instanceClasses,
+                    ],
+                    __('Duplicate %d assets', count(array_unique($ids)) + count($classes))
+                );
+            if (!$task->isEnqueued()) {
+                $this->returnJson(
+                    ['success' => false, 'errorMessage' => __('Unable to queue asset duplication.')],
+                    500
+                );
+                return;
+            }
+            $this->returnTaskJson($task);
+        } catch (Throwable $exception) {
+            $this->logError('Unable to queue asset duplication.', ['exception' => $exception]);
+            $this->returnJson(['success' => false, 'errorMessage' => __('Unable to queue asset duplication.')], 500);
+        }
+    }
+
+    /**
      * overwrite the parent moveAllInstances to add the requiresRight only in Items
      * @see tao_actions_TaoModule::moveResource()
      */

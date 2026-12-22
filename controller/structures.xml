@@ -53,14 +53,30 @@
                     <action id="media-move-to" name="Move To" url="/taoMediaManager/MediaManager/moveResource" context="resource" group="tree" binding="moveTo" weight="4">
                         <icon id="icon-move-item"/>
                     </action>
+                    <action id="media-move-all" name="Move To" url="/taoMediaManager/MediaManager/moveAllAsync" context="resource" multiple="true" group="tree" binding="moveTo" weight="4.5">
+                        <icon id="icon-move-item"/>
+                    </action>
                     <action id="class-copy-to" name="Copy To" url="/taoMediaManager/MediaManager/copyClass" context="class" group="tree" binding="copyClassTo" weight="5">
                         <icon id="icon-copy"/>
                     </action>
                     <action id="item-copy-to" name="Copy To" url="/taoMediaManager/MediaManager/copyInstance" context="instance" group="tree" binding="copyTo" weight="5">
                         <icon id="icon-copy"/>
                     </action>
+                    <action id="media-copy-all" name="Copy To" url="/taoMediaManager/MediaManager/copyAll" context="resource" multiple="true" group="tree" binding="copyTo" weight="5.5">
+                        <icon id="icon-copy"/>
+                    </action>
+                    <action id="media-duplicate" name="Duplicate" url="/taoMediaManager/MediaManager/cloneInstance" context="instance" group="tree" binding="duplicateNode" weight="5.6">
+                        <icon id="icon-duplicate"/>
+                    </action>
+                    <action id="media-duplicate-all" name="Duplicate" url="/taoMediaManager/MediaManager/bulkDuplicate" context="resource" multiple="true" group="tree" binding="bulkDuplicate" weight="5.75">
+                        <icon id="icon-duplicate"/>
+                    </action>
                     <action id="media-export" name="Export" url="/taoMediaManager/MediaExport/index" group="tree"
                             context="resource" weight="6">
+                        <icon id="icon-export"/>
+                    </action>
+                    <action id="media-export-all" name="Export" url="/taoMediaManager/MediaExport/index" group="tree"
+                            context="resource" multiple="true" binding="export" weight="6.5">
                         <icon id="icon-export"/>
                     </action>
                     <action id="create-shared-stimulus" name="New passage" url="/taoMediaManager/SharedStimulus/create" group="tree" context="resource" binding="newSharedStimulus" weight="7">

@@ -23,6 +23,7 @@ use oat\tao\model\resources\Service\ClassMetadataCopier;
 use oat\tao\model\resources\Service\ClassMetadataMapper;
 use oat\tao\model\resources\Service\InstanceCopier;
 use oat\tao\model\resources\Service\InstanceCopierProxy;
+use oat\tao\model\resources\Service\TranslationCopyService;
 use oat\tao\model\resources\Service\InstanceMetadataCopier;
 use oat\tao\model\resources\Service\RootClassesListService;
 use oat\tao\model\resources\Service\ClassCopier as TaoClassCopier;
@@ -162,7 +163,8 @@ class MediaServiceProvider implements ContainerServiceProviderInterface
             ->args(
                 [
                     service(AssetMetadataCopier::class),
-                    service(Ontology::SERVICE_ID)
+                    service(Ontology::SERVICE_ID),
+                    service(TranslationCopyService::class)
                 ]
             )
             ->call(

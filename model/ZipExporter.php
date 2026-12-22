@@ -79,7 +79,11 @@ class ZipExporter implements tao_models_classes_export_ExportHandler
             return Report::createFailure('Missing filename for export using ' . __CLASS__);
         }
 
-        if (!isset($formValues['id'])) {
+        if (array_key_exists('instances', $formValues)) {
+            if (!is_array($formValues['instances']) || $formValues['instances'] === []) {
+                return Report::createFailure(__('No media selected for export.'));
+            }
+        } elseif (!isset($formValues['id'])) {
             return Report::createFailure('No id for export using ' . __CLASS__);
         }
 
@@ -93,9 +97,40 @@ class ZipExporter implements tao_models_classes_export_ExportHandler
 
     private function processExport(array $formValues): string
     {
-        $class = new core_kernel_classes_Class($formValues['id']);
         $exportClasses = [];
 
+        if (isset($formValues['instances'])) {
+            $exportData = [__('Selected media') => $this->getSelectedResources($formValues['instances'])];
+        } else {
+            $class = new core_kernel_classes_Class($formValues['id']);
+            $exportData = $this->getResourceExportData($class, $exportClasses);
+        }
+
+        $safePath = $this->getSavePath($formValues['filename']);
+
+        return $this->createZipFile($safePath, $exportClasses, $exportData);
+    }
+
+    /** @return core_kernel_classes_Resource[] */
+    private function getSelectedResources(array $instances): array
+    {
+        $resources = [];
+        foreach ($instances as $instance) {
+            if ($instance instanceof core_kernel_classes_Resource) {
+                $resource = $instance;
+            } elseif (is_string($instance) && \common_Utils::isUri($instance)) {
+                $resource = new core_kernel_classes_Resource($instance);
+            } else {
+                throw new InvalidArgumentException(__('Invalid media selection.'));
+            }
+            $resources[$resource->getUri()] = $resource;
+        }
+
+        return array_values($resources);
+    }
+
+    private function getResourceExportData(core_kernel_classes_Class $class, array &$exportClasses): array
+    {
         if ($class->isClass()) {
             $exportData = [
                 $class->getLabel() => $this->getClassResources($class)
@@ -116,9 +151,7 @@ class ZipExporter implements tao_models_classes_export_ExportHandler
             $exportData = [$class->getLabel() => [$class]];
         }
 
-        $safePath = $this->getSavePath($formValues['filename']);
-
-        return $this->createZipFile($safePath, $exportClasses, $exportData);
+        return $exportData;
     }
 
     private function normalizeClassName(core_kernel_classes_Class $class, array $exportClasses): string

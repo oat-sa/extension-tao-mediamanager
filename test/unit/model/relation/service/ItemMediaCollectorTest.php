@@ -49,9 +49,61 @@ class ItemMediaCollectorTest extends TestCase
         );
     }
 
+    public function testTranslatedSourceIsReadOnlyInItsExistingContentLanguage(): void
+    {
+        $source = $this->createSourceResource(['fr-FR']);
+        $source->expects($this->never())->method('setPropertyValueByLg');
+        $this->ontologyMock->method('getResource')->with('translated')->willReturn($source);
+        $item = $this->createMock(Item::class);
+        $body = $this->createMock(ContainerItemBody::class);
+        $item->method('getBody')->willReturn($body);
+        $body->method('getComposingElements')->willReturn([]);
+        $this->itemsServiceMock->expects($this->once())->method('getDataItemByRdfItem')
+            ->with($source, 'fr-FR')->willReturn($item);
+
+        $this->assertSame([], $this->subject->getItemMediaResources('translated'));
+    }
+
+    public function testEmptyItemDoesNotCreateStorageInCurrentSessionLanguage(): void
+    {
+        $this->ontologyMock->method('getResource')->willReturn($this->createSourceResource([]));
+        $this->itemsServiceMock->expects($this->never())->method('getDataItemByRdfItem');
+
+        $this->assertSame([], $this->subject->getItemMediaResources('empty'));
+    }
+
+    public function testEveryExistingLanguageIsReadExplicitly(): void
+    {
+        $source = $this->createSourceResource(['en-US', 'fr-FR']);
+        $this->ontologyMock->method('getResource')->willReturn($source);
+        $languages = [];
+        $this->itemsServiceMock->expects($this->exactly(2))->method('getDataItemByRdfItem')
+            ->willReturnCallback(static function ($resource, string $language) use (&$languages) {
+                $languages[] = $language;
+
+                return null;
+            });
+
+        $this->assertSame([], $this->subject->getItemMediaResources('multilingual'));
+        $this->assertSame(['en-US', 'fr-FR'], $languages);
+    }
+
+    private function createSourceResource(array $languages): Resource
+    {
+        $resource = $this->createMock(Resource::class);
+        $property = $this->createMock(\core_kernel_classes_Property::class);
+        $resource->method('getProperty')->willReturn($property);
+        $resource->method('getUsedLanguages')->with($property)->willReturn($languages);
+        $values = $this->createMock(\common_Collection::class);
+        $values->method('count')->willReturn(1);
+        $resource->method('getPropertyValuesByLg')->willReturn($values);
+
+        return $resource;
+    }
+
     public function testGetItemMediaResources(): void
     {
-        $resourceMock = $this->createMock(Resource::class);
+        $resourceMock = $this->createSourceResource(['en-US']);
         $itemMock = $this->createMock(Item::class);
         $bodyMock = $this->createMock(ContainerItemBody::class);
         $elementMock = $this->createMock(Element::class);
@@ -64,7 +116,7 @@ class ItemMediaCollectorTest extends TestCase
 
         $this->itemsServiceMock->expects($this->once())
             ->method('getDataItemByRdfItem')
-            ->with($resourceMock)
+            ->with($resourceMock, 'en-US')
             ->willReturn($itemMock);
 
         $itemMock->expects($this->once())
@@ -89,7 +141,7 @@ class ItemMediaCollectorTest extends TestCase
     {
         $encodedAssetUri = 'https_2_example_0_com_1_assets_1_pci-manager_0_css';
 
-        $resourceMock = $this->createMock(Resource::class);
+        $resourceMock = $this->createSourceResource(['en-US']);
         $itemMock = $this->createMock(Item::class);
         $bodyMock = $this->createMock(ContainerItemBody::class);
         $stylesheetMock = $this->createMock(Stylesheet::class);
@@ -101,7 +153,7 @@ class ItemMediaCollectorTest extends TestCase
 
         $this->itemsServiceMock->expects($this->once())
             ->method('getDataItemByRdfItem')
-            ->with($resourceMock)
+            ->with($resourceMock, 'en-US')
             ->willReturn($itemMock);
 
         $itemMock->expects($this->once())
@@ -129,7 +181,7 @@ class ItemMediaCollectorTest extends TestCase
 
     public function testGetItemMediaResourcesIgnoresRelativeStylesheetReferences(): void
     {
-        $resourceMock = $this->createMock(Resource::class);
+        $resourceMock = $this->createSourceResource(['en-US']);
         $itemMock = $this->createMock(Item::class);
         $bodyMock = $this->createMock(ContainerItemBody::class);
         $stylesheetMock = $this->createMock(Stylesheet::class);
@@ -141,7 +193,7 @@ class ItemMediaCollectorTest extends TestCase
 
         $this->itemsServiceMock->expects($this->once())
             ->method('getDataItemByRdfItem')
-            ->with($resourceMock)
+            ->with($resourceMock, 'en-US')
             ->willReturn($itemMock);
 
         $itemMock->expects($this->once())

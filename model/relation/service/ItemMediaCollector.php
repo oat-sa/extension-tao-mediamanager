@@ -27,6 +27,8 @@ use core_kernel_classes_Resource as Resource;
 use oat\generis\model\data\Ontology;
 use oat\taoQtiItem\model\qti\container\ContainerItemBody;
 use oat\taoQtiItem\model\qti\Element;
+use oat\taoQtiItem\model\qti\Item;
+use oat\taoItems\model\TaoItemOntology;
 use oat\taoQtiItem\model\qti\Service as ItemsService;
 use oat\taoMediaManager\model\MediaSource;
 use tao_helpers_Uri;
@@ -44,7 +46,25 @@ class ItemMediaCollector
     {
         $mediaUris = [];
         $itemResource = $this->ontology->getResource($itemUri);
-        $item = $this->itemsService->getDataItemByRdfItem($itemResource);
+        $contentProperty = $itemResource->getProperty(TaoItemOntology::PROPERTY_ITEM_CONTENT);
+        foreach ($itemResource->getUsedLanguages($contentProperty) as $language) {
+            if ($itemResource->getPropertyValuesByLg($contentProperty, $language)->count() === 0) {
+                continue;
+            }
+            // QTI reads can create storage for the session language. Read only
+            // languages with existing content, including translated originals.
+            $item = $this->itemsService->getDataItemByRdfItem($itemResource, $language);
+            if ($item !== null) {
+                $mediaUris = array_merge($mediaUris, $this->getMediaResources($item));
+            }
+        }
+
+        return $mediaUris;
+    }
+
+    private function getMediaResources(Item $item): array
+    {
+        $mediaUris = [];
         $itemBody = $item->getBody();
 
         foreach ($this->getImgElements($itemBody) as $element) {

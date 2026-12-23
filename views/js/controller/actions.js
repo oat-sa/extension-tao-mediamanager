@@ -28,6 +28,7 @@ define([
     'uri',
     'layout/section',
     'core/request',
+    'ui/taskQueue/taskQueue',
     'core/router',
     'core/logger',
     'ui/feedback',
@@ -47,6 +48,7 @@ define([
     uri,
     section,
     request,
+    taskQueue,
     router,
     loggerFactory,
     feedback,
@@ -61,6 +63,65 @@ define([
     'use strict';
     const overloadLimit = 15;
     const logger = loggerFactory('taoMediaManager/manageMedia');
+
+    binder.register('bulkDuplicate', function bulkDuplicate(actionContexts) {
+        const tree = actionContexts && actionContexts.tree;
+        const contexts = _.castArray(actionContexts || []);
+        const ids = contexts.map(context => ({
+            id: context.id,
+            signature: context.signature,
+            classUri: context.classUri ? uri.decode(context.classUri) : undefined
+        }));
+
+        if (!ids.length) {
+            feedback().error(__('Select at least one asset to duplicate.'));
+            return Promise.reject(new Error(__('No assets selected.')));
+        }
+
+        return new Promise((resolve, reject) => {
+            confirmDialog(
+                `<h2>${__('Duplicate selected assets?')}</h2><p>${__('Duplicates will appear alongside the originals.')}</p>`,
+                resolve,
+                () => reject(new Error(__('Duplication cancelled.'))),
+                { buttons: { labels: { ok: __('Duplicate'), cancel: __('Cancel') } } }
+            );
+        }).then(() => request({
+            url: this.url,
+            method: 'POST',
+            data: { ids },
+            dataType: 'json'
+        })).then(response => {
+            const task = response && response.success && response.data && response.data.task;
+            if (!task || !task.id) {
+                throw new Error(response && response.errorMessage || __('Unable to queue asset duplication.'));
+            }
+            const selection = tree && $(tree).data('jstreeBulkSelection');
+            if (selection) {
+                selection.clearSelection();
+            }
+            const queuedTask = Object.assign({}, task, {
+                status: task.status === 'Queued' ? 'created' : task.status,
+                taskLabel: task.taskLabel || __('Duplicate %d assets', ids.length)
+            });
+            const refreshTree = completedTask => {
+                if (completedTask.id !== queuedTask.id) {
+                    return;
+                }
+                taskQueue.off('multitaskstatuschange', refreshTree);
+                if (completedTask.status === 'completed' && tree) {
+                    $(tree).trigger('refresh.taotree');
+                }
+            };
+            taskQueue.on('multitaskstatuschange', refreshTree);
+            const infoBox = feedback(null, { encodeHtml: false, timeout: { info: 8000 } })
+                .info(__('Task %s has been moved to the background.', queuedTask.taskLabel));
+            taskQueue.trigger('taskcreated', { task: queuedTask, sourceDom: infoBox.getElement() });
+            return response;
+        }).catch(error => {
+            feedback().error(error.message || __('Unable to queue asset duplication.'));
+            throw error;
+        });
+    });
 
     binder.register('newSharedStimulus', function instanciate(actionContext) {
         const self = this;
